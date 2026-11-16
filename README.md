@@ -16,6 +16,7 @@ This copies everything into `<project>/scripts/` and drops a starter config next
 ./install.sh /path/to/astro-project --county-map-only
 ./install.sh /path/to/astro-project --seo-checks-only
 ./install.sh /path/to/astro-project --seed-only
+./install.sh /path/to/astro-project --placeholder-audit-only
 ```
 
 Or copy files by hand — nothing here needs to live in this specific folder.
@@ -47,6 +48,8 @@ node scripts/generate-county-map.mjs --config scripts/county-map.config.json
 3. Your Astro `CountyMap` component imports `COUNTY_PATHS` and `SVG_VIEWBOX` from the generated `countyPaths.ts` and renders the paths/labels/dots. (This script only generates data — bring or write your own component.)
 
 Re-run any time county/city data changes. The output files are marked generated — don't hand-edit them.
+
+**`/county-map`** (`.claude/commands/county-map.md`) does the setup for you. It reads the site's service areas (name, county, lat, lng), writes `county-map.config.json` from them with the brand colors, runs the generator, checks that every county and city made it onto the map, and offers to create a `CountyMap.astro` component. `install.sh --county-map-only` copies the command into the project.
 
 ---
 
@@ -99,6 +102,8 @@ node scripts/seo-checks/check-intro-uniqueness.mjs  --config scripts/seo-checks.
 
 Only wire up the checks that apply — e.g. a project without combo pages skips `check-intro-uniqueness.mjs` and the `combos`/`introPattern` config fields entirely.
 
+Run them from Claude Code with `/seo-check`. It runs the build and all four checks, explains each failure, and offers fixes. It won't change any file until you agree. The command is in `.claude/commands/seo-check.md`, and `install.sh --seo-checks-only` copies it into a project. If a project has no `scripts/seo-checks.config.mjs`, the command writes one from the project's own data files.
+
 ---
 
 ## 3. `seed/` + `/seed-page`: content seeding
@@ -137,6 +142,17 @@ node seed/seed-scan.mjs --project . --json                   # also writes seed-
 ```
 
 By default it only fills gaps, stops for review before applying, and does at most 5 pages per run.
+
+---
+
+## 4. `/placeholder-audit`: placeholder contact details
+
+`.claude/commands/placeholder-audit.md` finds the fake values a site is built with (the 555-01xx phone number in every format, unconfirmed legal name, `TODO` and `__TOKEN__` text, empty business fields), lists every location, and replaces them in one pass once you give it the real values. It never invents a value, leaves the `__REVIEWS__` marker alone, and re-checks `dist/` after the rebuild. `install.sh --placeholder-audit-only` copies it into a project.
+
+```
+/placeholder-audit --report-only
+/placeholder-audit --phone "(864) 555-0199"
+```
 
 ---
 
